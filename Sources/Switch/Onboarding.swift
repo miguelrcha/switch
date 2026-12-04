@@ -6,6 +6,7 @@ import SwiftUI
 final class Onboarding {
     static let doneKey = "onboardingDone"
     private var window: NSWindow?
+    private lazy var closeObserver = CloseObserver { [weak self] in self?.tearDown() }
 
     static var shouldShow: Bool {
         !UserDefaults.standard.bool(forKey: doneKey) || !Permissions.accessibility
@@ -20,6 +21,7 @@ final class Onboarding {
         window.titlebarAppearsTransparent = true
         window.isMovableByWindowBackground = true
         window.isReleasedWhenClosed = false
+        window.delegate = closeObserver
         window.contentView = NSHostingView(rootView: OnboardingView { [weak self] in self?.finish() })
         window.setContentSize(window.contentView!.fittingSize)
         window.center()
@@ -36,6 +38,18 @@ final class Onboarding {
         UserDefaults.standard.set(true, forKey: Self.doneKey)
         window?.close()
     }
+
+    /// Drop the window and its SwiftUI view so the permission polling stops.
+    private func tearDown() {
+        window?.contentView = nil
+        window = nil
+    }
+}
+
+private final class CloseObserver: NSObject, NSWindowDelegate {
+    let onClose: () -> Void
+    init(_ onClose: @escaping () -> Void) { self.onClose = onClose }
+    func windowWillClose(_ notification: Notification) { onClose() }
 }
 
 @MainActor
@@ -53,6 +67,8 @@ final class PermissionState: ObservableObject {
             }
         }
     }
+
+    deinit { timer?.invalidate() }
 }
 
 struct OnboardingView: View {
