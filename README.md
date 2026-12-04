@@ -73,3 +73,7 @@ Para editar no Xcode, abra o `Package.swift`.
 
 - Mostra só as janelas da área de trabalho (Space) atual; janelas minimizadas ficam de fora.
 - Usa APIs privadas do macOS (`_AXUIElementGetWindow` e `CGSSetSymbolicHotKeyEnabled`), por isso não vai para a App Store.
+
+## Licença
+
+[MIT](LICENSE) © 2026 Miguel Rocha
