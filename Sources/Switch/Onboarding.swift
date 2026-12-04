@@ -20,6 +20,8 @@ final class Onboarding {
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
         window.isMovableByWindowBackground = true
+        window.appearance = NSAppearance(named: .darkAqua)
+        window.backgroundColor = NSColor(Color.onboardingBackground)
         window.isReleasedWhenClosed = false
         window.delegate = closeObserver
         window.contentView = NSHostingView(rootView: OnboardingView { [weak self] in self?.finish() })
@@ -106,9 +108,9 @@ struct OnboardingView: View {
                               action: Permissions.requestScreenRecording)
             }
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(Color(nsColor: .controlBackgroundColor)))
+                .fill(Color.onboardingCard))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.08)))
+                .strokeBorder(Color.white.opacity(0.06)))
             .padding(.top, 24)
 
             Text("Ative o Switch nos Ajustes do Sistema e volte aqui.")
@@ -132,11 +134,16 @@ struct OnboardingView: View {
         .padding(.top, 40)
         .padding(.bottom, 28)
         .frame(width: 480)
+        .background(Color.onboardingBackground)
+        .environment(\.colorScheme, .dark)
     }
 }
 
-private extension Color {
+extension Color {
     static let accentBlue = Color(red: 0.13, green: 0.45, blue: 0.95)
+    /// Flat dark gray, no material/translucency.
+    static let onboardingBackground = Color(white: 0.11)
+    static let onboardingCard = Color(white: 0.155)
 }
 
 private struct PermissionRow: View {
@@ -152,7 +159,7 @@ private struct PermissionRow: View {
                 .font(.system(size: 15))
                 .foregroundStyle(.white)
                 .frame(width: 28, height: 28)
-                .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.gray))
+                .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color(white: 0.28)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.system(size: 13, weight: .semibold))
                 Text(detail).font(.system(size: 11)).foregroundStyle(.secondary)
