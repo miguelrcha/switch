@@ -1,79 +1,83 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" alt="Ícone do Switch">
+  <img src="docs/icon.png" width="128" alt="Switch icon">
 </p>
 
 <h1 align="center">Switch</h1>
 
 <p align="center">
-  Alt+Tab no estilo Windows para o macOS: segure <b>⌘</b>, aperte <b>⇥</b> e veja todas as janelas abertas com miniatura.
+  Windows-style Alt+Tab for macOS: hold <b>⌘</b>, press <b>⇥</b> and see every open window with a live thumbnail.
 </p>
 
 ---
 
-O ⌘⇥ padrão do macOS troca de **app**. O Switch troca de **janela**, como no Windows: aparece um painel no meio da tela com a prévia de cada janela, e é só soltar o ⌘ para ir para a escolhida.
+The built-in ⌘⇥ on macOS switches between **apps**. Switch switches between **windows**, the way Windows does: a panel appears in the middle of the screen with a preview of each window, and you just let go of ⌘ to jump to the one you picked.
 
-É um app de barra de menu, leve e sem configuração.
+It's a small menu bar app with nothing to configure.
 
-## Atalhos
+## Shortcuts
 
-| Atalho | O que faz |
+| Shortcut | What it does |
 | --- | --- |
-| **⌘ ⇥** | Abre o seletor / vai para a próxima janela |
-| **⌘ ⇧ ⇥** | Volta para a janela anterior |
-| **← →** | Navega entre as janelas |
-| **Soltar ⌘** | Troca para a janela selecionada |
-| **Esc** | Cancela |
+| **⌘ ⇥** | Open the switcher / move to the next window |
+| **⌘ ⇧ ⇥** | Move to the previous window |
+| **← →** | Navigate between windows |
+| **Release ⌘** | Switch to the selected window |
+| **Esc** | Cancel |
 
-Também dá para clicar numa miniatura. Um ⌘⇥ rápido troca direto para a última janela, sem mostrar o painel.
+You can also click a thumbnail. A quick ⌘⇥ tap jumps straight to your last window without showing the panel.
 
-## Instalação
+## Install
 
-1. Baixe o **Switch.zip** em [Releases](../../releases/latest) e mova o **Switch.app** para a pasta **Aplicativos**.
-2. Abra o app. Como ele não é notarizado pela Apple, na primeira vez clique com o botão direito → **Abrir** (ou rode `xattr -dr com.apple.quarantine /Applications/Switch.app`).
-3. Siga a tela de boas-vindas e libere as permissões:
+1. Download **Switch.zip** from [Releases](../../releases/latest) and move **Switch.app** to your **Applications** folder.
+2. Open it. The app isn't notarized by Apple, so the first time right-click it → **Open** (or run `xattr -dr com.apple.quarantine /Applications/Switch.app`).
+3. Follow the welcome screen and grant the permissions:
 
 <p align="center">
-  <img src="docs/onboarding.png" width="420" alt="Tela de boas-vindas">
+  <img src="docs/onboarding.png" width="420" alt="Welcome screen">
 </p>
 
-| Permissão | Para quê |
+| Permission | Why |
 | --- | --- |
-| **Acessibilidade** | Necessária: captura o ⌘⇥ e traz a janela para frente |
-| **Gravação de tela** | Opcional: gera as miniaturas (sem ela, aparece o ícone do app) |
+| **Accessibility** | Required: catches ⌘⇥ and brings the chosen window to the front |
+| **Screen Recording** | Optional: draws the thumbnails (without it you get the app icon instead) |
 
-Enquanto o Switch está aberto, ele desliga o ⌘⇥ nativo do macOS. Ao sair pelo menu, o atalho do sistema volta.
+While Switch is running it turns off the native macOS ⌘⇥. Quitting from the menu gives the system shortcut back.
 
-Requer **macOS 14 (Sonoma)** ou mais novo. Funciona em Apple Silicon e Intel.
+Requires **macOS 14 (Sonoma)** or later. Runs on Apple Silicon and Intel. The app's interface is in Portuguese.
 
-## Compilar
+## Performance
 
-Não precisa de projeto do Xcode: é um Swift Package.
+Switch sits idle at about **0% CPU and ~22 MB of memory**. The app is around **1 MB**.
+
+## Build from source
+
+No Xcode project needed: it's a Swift Package.
 
 ```sh
 git clone https://github.com/miguelrcha/switch.git
 cd switch
-./instalar.sh     # compila, instala em /Applications/Switch.app e abre
-./release.sh      # gera dist/Switch.zip (universal) para publicar
+./instalar.sh     # builds, installs to /Applications/Switch.app and opens it
+./release.sh      # builds dist/Switch.zip (universal) for a release
 ```
 
-Para editar no Xcode, abra o `Package.swift`.
+To work on it in Xcode, open `Package.swift`.
 
-## Como funciona
+## How it works
 
-| Arquivo | Papel |
+| File | Role |
 | --- | --- |
-| `HotkeyTap.swift` | Event tap global que captura ⌘⇥, setas, Esc e a soltura do ⌘ |
-| `WindowList.swift` | Lista as janelas (CGWindowList + Acessibilidade) e foca a escolhida |
-| `Thumbnails.swift` | Tira as miniaturas com ScreenCaptureKit |
-| `SwitcherController.swift` / `SwitcherView.swift` | Painel flutuante em SwiftUI |
-| `StatusMenu.swift` | Ícone e menu da barra |
-| `Onboarding.swift` | Tela de boas-vindas com as permissões |
+| `HotkeyTap.swift` | Global event tap that catches ⌘⇥, arrows, Esc and the ⌘ release |
+| `WindowList.swift` | Lists windows (CGWindowList + Accessibility) and focuses the chosen one |
+| `Thumbnails.swift` | Captures thumbnails with ScreenCaptureKit |
+| `SwitcherController.swift` / `SwitcherView.swift` | The floating SwiftUI panel |
+| `StatusMenu.swift` | Menu bar icon and menu |
+| `Onboarding.swift` | Welcome screen with the permissions |
 
-## Limitações
+## Limitations
 
-- Mostra só as janelas da área de trabalho (Space) atual; janelas minimizadas ficam de fora.
-- Usa APIs privadas do macOS (`_AXUIElementGetWindow` e `CGSSetSymbolicHotKeyEnabled`), por isso não vai para a App Store.
+- Only shows windows on the current Space; minimized windows are left out.
+- Uses private macOS APIs (`_AXUIElementGetWindow` and `CGSSetSymbolicHotKeyEnabled`), so it can't ship on the App Store.
 
-## Licença
+## License
 
 [MIT](LICENSE) © 2026 Miguel Rocha
